@@ -1,1510 +1,506 @@
+
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>QuizFamília Neon</title>
-  <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
-  <style>
-    :root {
-      --bg: #070511;
-      --card: rgba(18, 12, 38, 0.88);
-      --border: rgba(168, 85, 247, 0.45);
-      --purple: #a855f7;
-      --cyan: #22d3ee;
-      --pink: #ec4899;
-      --green: #22c55e;
-      --red: #ef4444;
-      --yellow: #facc15;
-      --text: #f8fafc;
-      --muted: #94a3b8;
-    }
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#090d18">
+<meta name="description" content="Mundo Agora AI - Informação inteligente em tempo real.">
+<link rel="manifest" href="manifest.json">
+<title>Mundo Agora AI</title>
 
-    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; }
-
-    body {
-      min-height: 100vh;
-      background:
-        radial-gradient(circle at 15% 20%, rgba(168, 85, 247, 0.25), transparent 40%),
-        radial-gradient(circle at 85% 80%, rgba(34, 211, 238, 0.22), transparent 40%),
-        var(--bg);
-      color: var(--text);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      padding: 16px;
-      overflow-x: hidden;
-    }
-
-    .app {
-      width: 100%;
-      max-width: 540px;
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 22px;
-      padding: 24px;
-      box-shadow: 0 0 35px rgba(168, 85, 247, 0.22), 0 0 15px rgba(34, 211, 238, 0.12);
-      backdrop-filter: blur(12px);
-      position: relative;
-      z-index: 2;
-    }
-
-    h1 {
-      text-align: center;
-      font-size: 2rem;
-      background: linear-gradient(90deg, var(--cyan), var(--purple), var(--pink));
-      -webkit-background-clip: text;
-      -webkit-text-fill-color: transparent;
-      margin-bottom: 4px;
-      letter-spacing: 0.5px;
-    }
-
-    .subtitle { text-align: center; color: var(--muted); font-size: 0.92rem; margin-bottom: 20px; }
-    .screen { display: none; animation: fadeIn 0.25s ease; }
-    .screen.active { display: block; }
-
-    @keyframes fadeIn {
-      from { opacity: 0; transform: translateY(8px); }
-      to { opacity: 1; transform: translateY(0); }
-    }
-
-    label { display: block; font-size: 0.85rem; color: var(--cyan); margin: 12px 0 6px; font-weight: 600; }
-
-    input, select {
-      width: 100%;
-      padding: 12px 14px;
-      border-radius: 12px;
-      border: 1px solid rgba(168, 85, 247, 0.45);
-      background: rgba(9, 6, 22, 0.85);
-      color: var(--text);
-      font-size: 1rem;
-      outline: none;
-      transition: 0.2s;
-    }
-
-    input:focus, select:focus { border-color: var(--cyan); box-shadow: 0 0 12px rgba(34, 211, 238, 0.35); }
-    .pass-wrap { position: relative; }
-    .pass-wrap input { padding-right: 46px; }
-    .toggle-pass {
-      position: absolute; right: 10px; top: 50%; transform: translateY(-50%);
-      background: none; border: none; color: var(--cyan); cursor: pointer; font-size: 1.1rem;
-    }
-
-    .btn {
-      width: 100%; padding: 13px 16px; border: none; border-radius: 12px;
-      font-size: 1rem; font-weight: 700; cursor: pointer; margin-top: 12px;
-      transition: transform 0.15s, box-shadow 0.2s, opacity 0.2s; color: #fff;
-    }
-
-    .btn:active { transform: scale(0.98); }
-    .btn:disabled { opacity: 0.45; cursor: not-allowed; transform: none; }
-    .btn-primary { background: linear-gradient(90deg, var(--purple), var(--cyan)); box-shadow: 0 0 18px rgba(168, 85, 247, 0.45); }
-    .btn-secondary { background: rgba(255, 255, 255, 0.08); border: 1px solid rgba(255, 255, 255, 0.2); }
-    .btn-whatsapp { background: linear-gradient(90deg, #16a34a, #22c55e); box-shadow: 0 0 14px rgba(34, 197, 94, 0.35); }
-    .btn-danger { background: rgba(239, 68, 68, 0.2); border: 1px solid rgba(239, 68, 68, 0.55); color: #fecaca; }
-    .btn-small { padding: 7px 12px; font-size: 0.82rem; margin-top: 0; width: auto; border-radius: 10px; }
-
-    .choice-box {
-      margin-top: 12px;
-      padding: 14px;
-      border-radius: 14px;
-      background: rgba(9, 6, 22, 0.82);
-      border: 1px solid rgba(34, 211, 238, 0.42);
-    }
-    .choice-title {
-      font-size: 0.9rem;
-      font-weight: 700;
-      color: var(--cyan);
-      margin-bottom: 10px;
-      text-align: center;
-    }
-
-    .rooms-box {
-      margin-top: 14px; background: rgba(9, 6, 22, 0.72);
-      border: 1px solid rgba(34, 211, 238, 0.3); border-radius: 14px; padding: 12px;
-    }
-    .rooms-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; font-size: 0.85rem; color: var(--cyan); font-weight: 700; }
-    .rooms-list { display: flex; flex-direction: column; gap: 8px; max-height: 190px; overflow-y: auto; }
-
-    .room-card {
-      display: flex; justify-content: space-between; align-items: center; gap: 10px;
-      padding: 10px 12px; border-radius: 11px; background: rgba(255, 255, 255, 0.05);
-      border: 1px solid rgba(168, 85, 247, 0.35); cursor: pointer; transition: 0.15s;
-    }
-    .room-card:hover { border-color: var(--cyan); background: rgba(34, 211, 238, 0.12); }
-    .room-card-info { font-size: 0.86rem; line-height: 1.35; }
-    .room-card-info strong { color: #fff; display: block; }
-    .room-card-meta { font-size: 0.75rem; color: var(--muted); }
-
-    .room-badge { font-size: 0.7rem; padding: 3px 8px; border-radius: 999px; font-weight: 700; white-space: nowrap; }
-    .room-badge-lobby { background: rgba(34, 197, 94, 0.2); color: #86efac; border: 1px solid rgba(34, 197, 94, 0.45); }
-    .room-badge-playing { background: rgba(250, 204, 21, 0.15); color: #fde047; border: 1px solid rgba(250, 204, 21, 0.45); }
-
-    .status-badge { padding: 11px 14px; border-radius: 12px; font-size: 0.9rem; font-weight: 700; text-align: center; margin: 10px 0 14px; }
-    .status-wait { background: rgba(234, 179, 8, 0.15); border: 1px solid rgba(234, 179, 8, 0.5); color: #fde047; }
-    .status-online { background: rgba(34, 197, 94, 0.16); border: 1px solid rgba(34, 197, 94, 0.6); color: #86efac; box-shadow: 0 0 16px rgba(34, 197, 94, 0.25); }
-    .status-error { background: rgba(239, 68, 68, 0.16); border: 1px solid rgba(239, 68, 68, 0.6); color: #fca5a5; }
-
-    .info-box { background: rgba(9, 6, 22, 0.72); border: 1px solid rgba(34, 211, 238, 0.35); border-radius: 14px; padding: 14px; margin-bottom: 14px; text-align: center; }
-    .info-box .pass-display { font-size: 1.5rem; font-weight: 800; letter-spacing: 2px; color: var(--cyan); margin: 4px 0; }
-    .link-preview { font-size: 0.76rem; color: var(--muted); word-break: break-all; background: rgba(255, 255, 255, 0.04); padding: 6px 10px; border-radius: 8px; margin-top: 8px; border: 1px dashed rgba(34, 211, 238, 0.3); }
-
-    .player-list { list-style: none; margin: 10px 0; display: flex; flex-direction: column; gap: 8px; }
-    .player-item { display: flex; justify-content: space-between; align-items: center; background: rgba(255, 255, 255, 0.06); border: 1px solid rgba(168, 85, 247, 0.25); padding: 10px 14px; border-radius: 10px; font-weight: 600; }
-    .host-tag { font-size: 0.7rem; background: linear-gradient(90deg, var(--purple), var(--pink)); padding: 3px 8px; border-radius: 999px; font-weight: 800; letter-spacing: 0.5px; }
-
-    .row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-    .quiz-top { display: flex; justify-content: space-between; align-items: center; font-size: 0.9rem; color: var(--muted); margin-bottom: 8px; gap: 8px; }
-    .voice-bar { display: flex; gap: 8px; margin-bottom: 12px; flex-wrap: wrap; }
-
-    .timer-bar { width: 100%; height: 9px; background: rgba(255, 255, 255, 0.1); border-radius: 999px; overflow: hidden; margin-bottom: 16px; }
-    .timer-fill { height: 100%; width: 100%; background: linear-gradient(90deg, var(--cyan), var(--purple), var(--pink)); transition: width 0.25s linear; }
-    .question-text { font-size: 1.2rem; font-weight: 700; line-height: 1.4; margin-bottom: 16px; min-height: 54px; }
-    .options { display: flex; flex-direction: column; gap: 10px; }
-
-    .opt-btn {
-      width: 100%; text-align: left; padding: 13px 15px; border-radius: 12px;
-      border: 1px solid rgba(168, 85, 247, 0.4); background: rgba(255, 255, 255, 0.05);
-      color: var(--text); font-size: 0.98rem; font-weight: 600; cursor: pointer; transition: 0.15s;
-    }
-    .opt-btn:hover:not(:disabled) { border-color: var(--cyan); background: rgba(34, 211, 238, 0.12); }
-    .opt-btn.correct { background: rgba(34, 197, 94, 0.28); border-color: var(--green); color: #dcfce7; }
-    .opt-btn.wrong { background: rgba(239, 68, 68, 0.28); border-color: var(--red); color: #fee2e2; }
-
-    .live-board { margin-top: 16px; background: rgba(9, 6, 22, 0.8); border: 1px solid rgba(34, 211, 238, 0.35); border-radius: 14px; padding: 12px; display: none; }
-    .live-board.show { display: block; animation: fadeIn 0.25s ease; }
-    .live-board h3 { font-size: 0.9rem; color: var(--cyan); margin-bottom: 8px; display: flex; justify-content: space-between; align-items: center; }
-    .live-row { display: flex; justify-content: space-between; align-items: center; padding: 8px 10px; border-radius: 9px; background: rgba(255, 255, 255, 0.05); margin-bottom: 6px; font-size: 0.88rem; }
-    .live-row:last-child { margin-bottom: 0; }
-
-    .badge-answered { font-size: 0.72rem; padding: 2px 8px; border-radius: 999px; background: rgba(34, 197, 94, 0.2); color: #86efac; border: 1px solid rgba(34, 197, 94, 0.45); font-weight: 700; margin-left: 6px; }
-    .badge-thinking { font-size: 0.72rem; padding: 2px 8px; border-radius: 999px; background: rgba(250, 204, 21, 0.14); color: #fde047; border: 1px solid rgba(250, 204, 21, 0.4); font-weight: 700; margin-left: 6px; }
-
-    .podium-item { display: flex; justify-content: space-between; align-items: center; padding: 12px 15px; border-radius: 12px; margin-bottom: 8px; background: rgba(255, 255, 255, 0.06); border: 1px solid rgba(168, 85, 247, 0.35); font-weight: 700; }
-    .podium-item.first { background: linear-gradient(90deg, rgba(234, 179, 8, 0.25), rgba(168, 85, 247, 0.25)); border-color: #facc15; }
-
-    .champ-box {
-      margin-top: 16px;
-      background: rgba(9, 6, 22, 0.78);
-      border: 1px solid rgba(250, 204, 21, 0.4);
-      border-radius: 14px;
-      padding: 12px;
-    }
-    .champ-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 8px;
-      color: var(--yellow);
-      font-size: 0.88rem;
-      font-weight: 700;
-    }
-    .champ-row {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 8px;
-      padding: 8px 10px;
-      border-radius: 9px;
-      background: rgba(255, 255, 255, 0.05);
-      margin-bottom: 6px;
-      font-size: 0.84rem;
-    }
-    .champ-row:last-child { margin-bottom: 0; }
-    .champ-stats { color: var(--cyan); font-weight: 700; white-space: nowrap; }
-
-    .error-msg { color: #fca5a5; font-size: 0.88rem; margin-top: 10px; text-align: center; min-height: 20px; }
-    .hint { font-size: 0.8rem; color: var(--muted); text-align: center; margin-top: 10px; line-height: 1.4; }
-    canvas#confetti { position: fixed; inset: 0; pointer-events: none; z-index: 1; }
-  </style>
+<style>
+:root {
+  --bg:#090d18;
+  --panel:#111827;
+  --panel2:#172235;
+  --text:#f1f5fc;
+  --muted:#8997ad;
+  --accent:#8b78ff;
+  --border:#263247;
+}
+* {box-sizing:border-box}
+body {
+  margin:0;
+  background:var(--bg);
+  color:var(--text);
+  font-family:Arial, sans-serif;
+}
+header {
+  padding:20px 6%;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  border-bottom:1px solid var(--border);
+  position:sticky;
+  top:0;
+  background:#090d18ed;
+  backdrop-filter:blur(15px);
+  z-index:10;
+}
+.logo {
+  font-size:23px;
+  font-weight:900;
+  letter-spacing:-1px;
+}
+.logo span {color:var(--accent)}
+.status {
+  color:#52dfa9;
+  font-size:12px;
+}
+.container {
+  max-width:1250px;
+  margin:auto;
+  padding:30px 20px;
+}
+.hero {
+  padding:35px;
+  border-radius:22px;
+  background:linear-gradient(125deg,#211c48,#122a42,#101827);
+  margin-bottom:30px;
+  border:1px solid #35345c;
+}
+.hero small {color:#b9aaff;font-weight:bold}
+.hero h1 {
+  font-size:clamp(30px,5vw,54px);
+  margin:15px 0;
+  line-height:1.08;
+}
+.hero p {
+  color:#c0c9da;
+  max-width:600px;
+  line-height:1.7;
+}
+.ai-button {
+  border:0;
+  border-radius:12px;
+  padding:15px 23px;
+  background:linear-gradient(90deg,#8c71ff,#4c9cff);
+  color:white;
+  font-weight:bold;
+  cursor:pointer;
+  font-size:14px;
+}
+.ai-button:disabled {opacity:.6}
+.search {
+  display:flex;
+  gap:10px;
+  margin:25px 0;
+}
+.search input {
+  flex:1;
+  min-width:0;
+  background:var(--panel);
+  border:1px solid var(--border);
+  border-radius:12px;
+  padding:15px;
+  color:white;
+  outline:none;
+}
+.categories {
+  display:flex;
+  gap:10px;
+  overflow-x:auto;
+  padding:5px 0 20px;
+}
+.category {
+  white-space:nowrap;
+  background:var(--panel);
+  color:#c5cee0;
+  border:1px solid var(--border);
+  padding:11px 17px;
+  border-radius:30px;
+  cursor:pointer;
+}
+.category.active {
+  background:#5544a6;
+  color:white;
+  border-color:#8b78ff;
+}
+.section-title {
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  margin:25px 0;
+}
+.section-title h2 {font-size:22px}
+.news-grid {
+  display:grid;
+  grid-template-columns:repeat(2,1fr);
+  gap:18px;
+}
+.news {
+  background:var(--panel);
+  border:1px solid var(--border);
+  border-radius:17px;
+  padding:22px;
+  cursor:pointer;
+  transition:.2s;
+  position:relative;
+  overflow:hidden;
+}
+.news:hover {
+  transform:translateY(-4px);
+  border-color:var(--accent);
+}
+.news::before {
+  content:"";
+  position:absolute;
+  top:0;left:0;
+  width:4px;height:100%;
+  background:var(--color,#8b78ff);
+}
+.tag {
+  color:var(--color,#a99aff);
+  font-size:11px;
+  font-weight:bold;
+  text-transform:uppercase;
+}
+.news h3 {
+  font-size:20px;
+  line-height:1.4;
+  margin:13px 0;
+}
+.news p {
+  color:var(--muted);
+  line-height:1.6;
+  font-size:14px;
+}
+.meta {
+  display:flex;
+  justify-content:space-between;
+  flex-wrap:wrap;
+  gap:10px;
+  color:#8290a6;
+  font-size:11px;
+  margin-top:20px;
+}
+.ai-panel {
+  margin-top:35px;
+  padding:25px;
+  border:1px solid #443b77;
+  background:linear-gradient(130deg,#19172e,#111827);
+  border-radius:18px;
+}
+.ai-panel h2 {color:#b5a6ff}
+#aiStatus {
+  color:#b4bfd0;
+  line-height:1.6;
+}
+.article-view {
+  display:none;
+  background:var(--panel);
+  padding:30px;
+  border-radius:18px;
+  margin-top:25px;
+  border:1px solid var(--border);
+}
+.article-view h1 {
+  font-size:clamp(26px,5vw,40px);
+  line-height:1.2;
+}
+.article-view p {
+  color:#c4cede;
+  line-height:1.9;
+  font-size:16px;
+}
+.article-view a {
+  color:#a99aff;
+}
+footer {
+  text-align:center;
+  padding:40px 15px;
+  color:var(--muted);
+  font-size:12px;
+}
+@media(max-width:650px) {
+  header {padding:17px}
+  .container {padding:20px 14px}
+  .hero {padding:25px 20px}
+  .news-grid {grid-template-columns:1fr}
+  .news {padding:20px}
+  .search {flex-wrap:wrap}
+  .search input {flex-basis:100%}
+}
+</style>
 </head>
+
 <body>
-  <canvas id="confetti"></canvas>
-
-  <main class="app">
-    <h1>⚡ QuizFamília Neon</h1>
-    <p class="subtitle">Crie a sala com senha e desafie a família inteira!</p>
-
-    <section id="screen-home" class="screen active">
-      <label for="player-name">Seu Nome</label>
-      <input id="player-name" type="text" placeholder="Ex: João, Tia Maria..." maxlength="20" />
-
-      <button class="btn btn-primary" type="button" onclick="abrirEscolhaSala()">🚀 Criar Sala</button>
-      <button class="btn btn-secondary" type="button" onclick="jogarSolo()">🎮 Testar Modo Solo</button>
-
-      <div id="room-choice-box" class="choice-box" style="display:none;">
-        <div class="choice-title">O que você quer fazer?</div>
-        <div class="row-2">
-          <button class="btn btn-primary" type="button" onclick="escolherCriarNovaSala()">➕ Criar uma sala</button>
-          <button class="btn btn-secondary" type="button" onclick="escolherSalaExistente()">🔑 Sala já criada</button>
-        </div>
-      </div>
-
-      <div id="panel-create" style="display:none;">
-        <label for="room-theme">Escolha o Tema</label>
-        <select id="room-theme"></select>
-
-        <div class="row-2">
-          <div>
-            <label for="room-q-count">Quantas perguntas</label>
-            <input id="room-q-count" type="number" min="1" max="50" value="8" />
-          </div>
-          <div>
-            <label for="room-time-sec">Tempo por pergunta (s)</label>
-            <input id="room-time-sec" type="number" min="5" max="180" value="40" />
-          </div>
-        </div>
-
-        <label for="create-pass">Crie a Senha da Sala</label>
-        <div class="pass-wrap">
-          <input id="create-pass" type="text" placeholder="Ex: familia2026" maxlength="20" />
-          <button class="toggle-pass" type="button" onclick="togglePass('create-pass')" title="Mostrar/ocultar">👁</button>
-        </div>
-
-        <button class="btn btn-primary" id="btn-create" onclick="criarSala()">✅ Confirmar e Criar Sala</button>
-
-        <div class="rooms-box" style="margin-top:16px; border-color:rgba(236,72,153,0.45);">
-          <div class="rooms-header" style="color:var(--pink);">
-            <span>📸 Criar Pergunta com Foto</span>
-            <span id="custom-q-count" style="font-size:0.78rem; color:var(--muted);">0 salvas</span>
-          </div>
-
-          <label for="custom-q-text">Pergunta</label>
-          <input id="custom-q-text" type="text" placeholder="Ex: Quem é essa criança?" maxlength="120" />
-
-          <label for="custom-q-photo">Foto (opcional)</label>
-          <input id="custom-q-photo" type="file" accept="image/*" onchange="prepararFotoPergunta(event)" />
-          <img id="custom-q-preview" alt="Prévia da foto" style="display:none; width:100%; max-height:170px; object-fit:cover; border-radius:10px; margin-top:8px; border:1px solid rgba(34,211,238,0.4);" />
-
-          <div class="row-2">
-            <div>
-              <label for="custom-opt-0">Opção A</label>
-              <input id="custom-opt-0" type="text" placeholder="Ex: Lucas" maxlength="40" />
-            </div>
-            <div>
-              <label for="custom-opt-1">Opção B</label>
-              <input id="custom-opt-1" type="text" placeholder="Ex: João" maxlength="40" />
-            </div>
-          </div>
-
-          <div class="row-2">
-            <div>
-              <label for="custom-opt-2">Opção C</label>
-              <input id="custom-opt-2" type="text" placeholder="Ex: Pedro" maxlength="40" />
-            </div>
-            <div>
-              <label for="custom-opt-3">Opção D</label>
-              <input id="custom-opt-3" type="text" placeholder="Ex: Tia Maria" maxlength="40" />
-            </div>
-          </div>
-
-          <label for="custom-correct">Resposta Certa</label>
-          <select id="custom-correct">
-            <option value="0">A</option>
-            <option value="1">B</option>
-            <option value="2">C</option>
-            <option value="3">D</option>
-          </select>
-
-          <div class="row-2">
-            <button class="btn btn-primary" type="button" onclick="salvarPerguntaComFoto()">➕ Salvar Pergunta</button>
-            <button class="btn btn-danger" type="button" onclick="limparPerguntasPersonalizadas()">🗑 Limpar Fotos</button>
-          </div>
-        </div>
-      </div>
-
-      <div id="panel-join" style="display:none;">
-        <div class="rooms-box">
-          <div class="rooms-header">
-            <span>🎮 Salas criadas disponíveis</span>
-            <button class="btn btn-secondary btn-small" type="button" onclick="carregarSalasDisponiveis()">🔄 Atualizar</button>
-          </div>
-          <div class="rooms-list" id="rooms-list">
-            <p class="hint" style="margin:4px 0;">Carregando salas...</p>
-          </div>
-        </div>
-
-        <label for="join-pass">Senha da Sala</label>
-        <div class="pass-wrap">
-          <input id="join-pass" type="text" placeholder="Digite a senha ou escolha uma sala acima" maxlength="20" />
-          <button class="toggle-pass" type="button" onclick="togglePass('join-pass')" title="Mostrar/ocultar">👁</button>
-        </div>
-
-        <button class="btn btn-primary" id="btn-join" onclick="entrarSala()">🔑 Entrar na Sala</button>
-      </div>
-
-      <div class="champ-box">
-        <div class="champ-header">
-          <span>🏆 Campeões do App</span>
-          <button class="btn btn-secondary btn-small" type="button" onclick="carregarRanking()">🔄</button>
-        </div>
-        <div id="home-ranking-list"><p class="hint" style="margin:4px 0;">Carregando placar...</p></div>
-      </div>
-
-      <div class="error-msg" id="home-error"></div>
-      <p class="hint" id="mode-hint"></p>
-    </section>
-
-    <section id="screen-lobby" class="screen">
-      <div class="status-badge status-wait" id="lobby-status">⏳ Criando sala...</div>
-
-      <div class="info-box">
-        <div style="font-size:0.85rem; color:var(--muted);">Tema: <strong id="lobby-theme" style="color:#fff;"></strong></div>
-        <div style="font-size:0.8rem; color:var(--muted); margin-top:8px;">SENHA DA SALA</div>
-        <div class="pass-display" id="lobby-pass">---</div>
-        <div class="link-preview" id="lobby-link-preview">Link direto será gerado ao ficar online...</div>
-      </div>
-
-      <div id="share-buttons">
-        <div class="row-2">
-          <button class="btn btn-secondary" id="btn-copy-pass" onclick="copiarSenha()" disabled>📋 Copiar Senha</button>
-          <button class="btn btn-secondary" id="btn-copy-link" onclick="copiarLink()" disabled>🔗 Copiar Link</button>
-        </div>
-        <div class="row-2">
-          <button class="btn btn-secondary" id="btn-share-all" onclick="compartilharLinkESenha()" disabled>📤 Link + Senha</button>
-          <button class="btn btn-whatsapp" id="btn-wpp" onclick="enviarWhatsApp()" disabled>📲 WhatsApp</button>
-        </div>
-      </div>
-
-      <div style="display:flex; justify-content:space-between; align-items:center; margin-top:16px;">
-        <span style="color:var(--cyan); font-weight:700; font-size:0.9rem;">Jogadores</span>
-        <span id="player-count" style="color:var(--muted); font-size:0.85rem;">1 jogador na sala</span>
-      </div>
-
-      <ul class="player-list" id="lobby-players"></ul>
-
-      <button class="btn btn-primary" id="btn-start-game" style="display:none;" onclick="iniciarPartidaHost()">▶️ Iniciar Partida</button>
-      <p class="hint" id="lobby-wait-msg"></p>
-      <button class="btn btn-danger" onclick="sairSala()">🚪 Sair da Sala</button>
-    </section>
-
-    <section id="screen-quiz" class="screen">
-      <div class="quiz-top">
-        <span id="quiz-progress">Pergunta 1/8</span>
-        <span id="quiz-time-text" style="color:var(--yellow); font-weight:700;">40s</span>
-        <span id="quiz-score" style="color:var(--cyan); font-weight:700;">0 pts</span>
-      </div>
-
-      <div class="voice-bar">
-        <button class="btn btn-secondary btn-small" id="btn-repeat-voice" onclick="lerPerguntaAtual()">🔊 Ouvir Novamente</button>
-        <button class="btn btn-secondary btn-small" id="btn-toggle-voice" onclick="alternarVoz()">🔊 Voz: LIGADA</button>
-        <button class="btn btn-danger btn-small" id="btn-stop-game" style="display:none; margin-left:auto;" onclick="pararPartidaHost()">⏹️ Parar Partida</button>
-      </div>
-
-      <div class="timer-bar"><div class="timer-fill" id="timer-fill"></div></div>
-      <img id="question-photo" alt="Foto da pergunta" style="display:none; width:100%; max-height:240px; object-fit:contain; border-radius:14px; margin-bottom:14px; background:rgba(0,0,0,0.35); border:1px solid rgba(34,211,238,0.4);" />
-      <div class="question-text" id="question-text"></div>
-      <div class="options" id="options-box"></div>
-      <p class="hint" id="quiz-feedback"></p>
-
-      <div class="live-board" id="live-board">
-        <h3>
-          <span>👥 Jogadores na rodada</span>
-          <span id="live-countdown" style="color:var(--yellow); font-size:0.8rem;"></span>
-        </h3>
-        <div id="live-players-list"></div>
-      </div>
-    </section>
-
-    <section id="screen-podium" class="screen">
-      <h2 style="text-align:center; margin-bottom:6px; color:var(--cyan);">🏆 Placar Final</h2>
-      <p class="hint" id="winner-banner" style="margin-top:0; margin-bottom:12px; color:var(--yellow); font-weight:700;"></p>
-      <div id="podium-list"></div>
-
-      <div class="champ-box">
-        <div class="champ-header"><span>👑 Histórico de Vitórias (App)</span></div>
-        <div id="podium-ranking-list"></div>
-      </div>
-
-      <button class="btn btn-primary" id="btn-replay" onclick="voltarAoLobby()">🔄 Jogar Novamente (Voltar ao Lobby)</button>
-      <button class="btn btn-danger" onclick="sairSala()">🚪 Sair da Sala</button>
-    </section>
-  </main>
-
-  <script>
-    const FIREBASE_CONFIG = {
-      databaseURL: "https://brdiaslanches-default-rtdb.firebaseio.com"
-    };
-
-    const BANCO_PERGUNTAS = {
-      "Cultura Geral": [
-        { q: "Qual é o maior planeta do Sistema Solar?", opts: ["Saturno", "Júpiter", "Netuno", "Terra"], a: 1 },
-        { q: "Em que ano o homem pisou na Lua pela primeira vez?", opts: ["1965", "1969", "1972", "1959"], a: 1 },
-        { q: "Qual é a capital da Austrália?", opts: ["Sydney", "Melbourne", "Camberra", "Perth"], a: 2 },
-        { q: "Quantos lados tem um hexágono?", opts: ["5", "6", "7", "8"], a: 1 },
-        { q: "Quem pintou a Mona Lisa?", opts: ["Van Gogh", "Picasso", "Leonardo da Vinci", "Michelangelo"], a: 2 },
-        { q: "Qual é o elemento químico representado por 'O'?", opts: ["Ouro", "Oxigênio", "Ósmio", "Ozônio"], a: 1 },
-        { q: "Qual é o oceano mais profundo do mundo?", opts: ["Atlântico", "Índico", "Pacífico", "Ártico"], a: 2 },
-        { q: "Quantos dias tem um ano bissexto?", opts: ["364", "365", "366", "367"], a: 2 },
-        { q: "Qual metal é líquido à temperatura ambiente?", opts: ["Ferro", "Mercúrio", "Cobre", "Zinco"], a: 1 },
-        { q: "Quantas cores tem o arco-íris tradicional?", opts: ["5", "6", "7", "8"], a: 2 },
-        { q: "Qual é o idioma oficial do Brasil?", opts: ["Espanhol", "Português", "Inglês", "Francês"], a: 1 },
-        { q: "Qual invenção permitiu ler textos para cegos?", opts: ["Morse", "Braille", "Sinalizador", "Taquigrafia"], a: 1 }
-      ],
-      "Filmes e Séries": [
-        { q: "Qual filme tem a frase 'Ao infinito e além!'?", opts: ["Shrek", "Toy Story", "Carros", "Monstros S.A."], a: 1 },
-        { q: "Em 'O Rei Leão', qual é o nome do pai de Simba?", opts: ["Scar", "Mufasa", "Timão", "Rafiki"], a: 1 },
-        { q: "Qual série é famosa pelos tronos e dragões?", opts: ["Vikings", "The Witcher", "Game of Thrones", "Lost"], a: 2 },
-        { q: "Quem é o vilão principal de Harry Potter?", opts: ["Dumbledore", "Voldemort", "Snape", "Hagrid"], a: 1 },
-        { q: "Em 'Friends', qual é o nome da cafeteria?", opts: ["Central Perk", "Coffee Shop", "NYC Brew", "Starbeans"], a: 0 },
-        { q: "Qual super-herói usa um escudo de vibranium?", opts: ["Homem de Ferro", "Thor", "Capitão América", "Hulk"], a: 2 },
-        { q: "Qual animação brasileira se passa no Rio de Janeiro?", opts: ["Rio", "Madagascar", "Up", "Zootopia"], a: 0 },
-        { q: "Qual personagem mora em um abacaxi no fundo do mar?", opts: ["Patrick", "Bob Esponja", "Nemo", "Dory"], a: 1 },
-        { q: "Em 'Procurando Nemo', qual é o tipo de peixe de Nemo?", opts: ["Peixe-palhaço", "Peixe-cirurgião", "Tubarão", "Baiacu"], a: 0 },
-        { q: "Qual brinquedo ganha vida em 'Toy Story'?", opts: ["Bonecos e carrinhos", "Apenas robôs", "Apenas ursos", "Apenas jogos de tabuleiro"], a: 0 },
-        { q: "Qual herói usa um martelo chamado Mjölnir?", opts: ["Loki", "Thor", "Odin", "Visão"], a: 1 },
-        { q: "Em 'Shrek', qual é a cor do ogro?", opts: ["Azul", "Verde", "Cinza", "Roxo"], a: 1 }
-      ],
-      "Música Brasileira": [
-        { q: "Quem é conhecido como o 'Rei' da música brasileira?", opts: ["Roberto Carlos", "Gilberto Gil", "Caetano Veloso", "Djavan"], a: 0 },
-        { q: "Qual ritmo nasceu no Nordeste e tem Luiz Gonzaga como símbolo?", opts: ["Samba", "Forró", "Bossa Nova", "Funk"], a: 1 },
-        { q: "De quem é o sucesso 'Evidências'?", opts: ["Zezé Di Camargo & Luciano", "Chitãozinho & Xororó", "Bruno & Marrone", "Leonardo"], a: 1 },
-        { q: "Quem canta 'Garota de Ipanema'?", opts: ["Tom Jobim & Vinícius", "Raul Seixas", "Legião Urbana", "Ivete Sangalo"], a: 0 },
-        { q: "Qual banda liderada por Renato Russo fez história no rock?", opts: ["Paralamas", "Titãs", "Legião Urbana", "Skank"], a: 2 },
-        { q: "Quem é a voz de 'Tempo Perdido'?", opts: ["Cazuza", "Renato Russo", "Chorão", "Pitty"], a: 1 },
-        { q: "Qual instrumento é marca registrada do samba?", opts: ["Cavaquinho", "Gaita", "Saxofone", "Harpa"], a: 0 },
-        { q: "Quem é chamada de 'Rainha da Sofrência'?", opts: ["Anitta", "Marília Mendonça", "Maiara", "Ivete"], a: 1 },
-        { q: "Qual cantor baiano é conhecido pelo trio elétrico e 'Axé'?", opts: ["Bell Marques", "Thiaguinho", "Zeca Pagodinho", "Jorge Ben"], a: 0 },
-        { q: "Qual dupla sertaneja canta 'Borboletas'?", opts: ["Victor & Leo", "Jorge & Mateus", "Henrique & Juliano", "Matheus & Kauan"], a: 0 },
-        { q: "Quem é o autor de 'Mas Que Nada'?", opts: ["Jorge Ben Jor", "Tim Maia", "Seu Jorge", "Alceu Valença"], a: 0 },
-        { q: "Qual instrumento de percussão é típico das escolas de samba?", opts: ["Surdo", "Violino", "Clarinete", "Teclado"], a: 0 }
-      ],
-      "Geografia": [
-        { q: "Qual é o maior país da América do Sul?", opts: ["Argentina", "Peru", "Brasil", "Colômbia"], a: 2 },
-        { q: "Em qual estado fica a cidade de Mossoró?", opts: ["Ceará", "Paraíba", "Rio Grande do Norte", "Pernambuco"], a: 2 },
-        { q: "Qual é o rio mais extenso do Brasil?", opts: ["São Francisco", "Paraná", "Amazonas", "Tocantins"], a: 2 },
-        { q: "Qual é o menor país do mundo?", opts: ["Mônaco", "Vaticano", "Malta", "San Marino"], a: 1 },
-        { q: "Em que continente fica o Egito?", opts: ["Ásia", "Europa", "África", "Oceania"], a: 2 },
-        { q: "Qual estado brasileiro tem como capital Salvador?", opts: ["Bahia", "Alagoas", "Sergipe", "Maranhão"], a: 0 },
-        { q: "Qual país tem formato de bota?", opts: ["Espanha", "Grécia", "Itália", "Portugal"], a: 2 },
-        { q: "Qual é a capital do Japão?", opts: ["Seul", "Pequim", "Tóquio", "Bangkok"], a: 2 },
-        { q: "Qual é a capital do Rio Grande do Norte?", opts: ["Mossoró", "Natal", "Caicó", "Parnamirim"], a: 1 },
-        { q: "Qual deserto é o maior quente do mundo?", opts: ["Atacama", "Gobi", "Saara", "Kalahari"], a: 2 },
-        { q: "Qual país faz fronteira ao sul com o Brasil?", opts: ["Chile", "Uruguai", "Bolívia", "Equador"], a: 1 },
-        { q: "Em qual hemisfério fica a maior parte do território brasileiro?", opts: ["Norte", "Sul", "Leste", "Oeste"], a: 1 }
-      ],
-      "Esportes": [
-        { q: "Quantos jogadores de cada time entram em campo no futebol?", opts: ["9", "10", "11", "12"], a: 2 },
-        { q: "Quantas Copas do Mundo o Brasil já venceu?", opts: ["4", "5", "6", "3"], a: 1 },
-        { q: "Qual esporte usa uma cesta e uma bola laranja?", opts: ["Vôlei", "Basquete", "Handebol", "Beisebol"], a: 1 },
-        { q: "Em qual esporte brilhou Ayrton Senna?", opts: ["Fórmula 1", "MotoGP", "Tênis", "Natação"], a: 0 },
-        { q: "Quantos sets são necessários para vencer no vôlei (jogo normal)?", opts: ["2", "3", "4", "5"], a: 1 },
-        { q: "Qual é a cor da faixa máxima no judô tradicional?", opts: ["Azul", "Preta", "Marrom", "Verde"], a: 1 },
-        { q: "Qual país sediou as Olimpíadas de 2016?", opts: ["Japão", "França", "Brasil", "China"], a: 2 },
-        { q: "Quem é conhecido como o Rei do Futebol?", opts: ["Maradona", "Zico", "Pelé", "Messi"], a: 2 },
-        { q: "Qual modalidade de corrida tem 42,195 km?", opts: ["Meia maratona", "Maratona", "Revezamento", "Sprint"], a: 1 },
-        { q: "No tênis, qual termo indica zero pontos?", opts: ["Love", "Ace", "Deuce", "Fault"], a: 0 },
-        { q: "Qual país é famoso pelo futebol com o 'tango' e 'La Bombonera'?", opts: ["Uruguai", "Argentina", "Chile", "Colômbia"], a: 1 },
-        { q: "Quantos anéis entrelaçados formam o símbolo olímpico?", opts: ["4", "5", "6", "7"], a: 1 }
-      ]
-    };
-
-    const TEMPO_PERGUNTA_PADRAO = 40;
-    const INTERVALO_AUTO_SEG = 5;
-    const PERGUNTAS_POR_PARTIDA_PADRAO = 8;
-    const LETRAS = ["A", "B", "C", "D"];
-    const LOCAL_ROOMS_KEY = "quizfamilia_salas_locais";
-    const USED_Q_KEY = "quizfamilia_perguntas_usadas_v1";
-    const LOCAL_RANK_KEY = "quizfamilia_ranking_v1";
-    const CUSTOM_Q_KEY = "quizfamilia_perguntas_foto_v1";
-    let vozAtiva = true;
-    let fotoPerguntaAtual = "";
-
-    const useFirebase = Boolean(FIREBASE_CONFIG.databaseURL && FIREBASE_CONFIG.databaseURL.startsWith("http"));
-    const dbUrl = useFirebase ? FIREBASE_CONFIG.databaseURL.replace(/\/+$/, "") : "";
-
-    let state = {
-      id: "p_" + Math.random().toString(36).slice(2, 9),
-      name: "", isHost: false, isSolo: false,
-      roomPassRaw: "", roomKey: "", theme: "Cultura Geral",
-      questionCount: PERGUNTAS_POR_PARTIDA_PADRAO,
-      questionTime: TEMPO_PERGUNTA_PADRAO,
-      players: {}, questions: [], qIndex: 0, score: 0,
-      answered: false, timer: null, autoAdvanceTimer: null,
-      autoCountdown: 0, timeLeft: TEMPO_PERGUNTA_PADRAO, matchRecorded: false,
-      gameStopped: false
-    };
-
-    let peer = null, conns = {}, hostConn = null, pollInterval = null;
-
-    (function init() {
-      const sel = document.getElementById("room-theme");
-      Object.keys(BANCO_PERGUNTAS).forEach(t => {
-        const opt = document.createElement("option");
-        opt.value = t; opt.textContent = t; sel.appendChild(opt);
-      });
-
-      document.getElementById("mode-hint").textContent = useFirebase
-        ? "🔥 Firebase Realtime Database ativo em qualquer Wi-Fi, 4G ou 5G."
-        : "🌐 Modo PeerJS ativo.";
-
-      const senhaUrl = new URLSearchParams(window.location.search).get("senha");
-      if (senhaUrl) {
-        escolherSalaExistente();
-        document.getElementById("join-pass").value = senhaUrl;
-      }
-      atualizarContadorCustomQ();
-      carregarRanking();
-
-      window.addEventListener("pagehide", encerrarSalaAoFechar);
-      window.addEventListener("beforeunload", encerrarSalaAoFechar);
-    })();
-
-    function obterConfigPartida() {
-      const qRaw = Number(document.getElementById("room-q-count")?.value || PERGUNTAS_POR_PARTIDA_PADRAO);
-      const tRaw = Number(document.getElementById("room-time-sec")?.value || TEMPO_PERGUNTA_PADRAO);
-      const questionCount = Math.max(1, Math.min(50, Number.isFinite(qRaw) ? qRaw : PERGUNTAS_POR_PARTIDA_PADRAO));
-      const questionTime = Math.max(5, Math.min(180, Number.isFinite(tRaw) ? tRaw : TEMPO_PERGUNTA_PADRAO));
-      return { questionCount, questionTime };
-    }
-
-    function abrirEscolhaSala() {
-      document.getElementById("home-error").textContent = "";
-      document.getElementById("room-choice-box").style.display = "block";
-    }
-
-    function escolherCriarNovaSala() {
-      document.getElementById("room-choice-box").style.display = "none";
-      document.getElementById("panel-create").style.display = "block";
-      document.getElementById("panel-join").style.display = "none";
-      document.getElementById("home-error").textContent = "";
-    }
-
-    function escolherSalaExistente() {
-      document.getElementById("room-choice-box").style.display = "none";
-      document.getElementById("panel-create").style.display = "none";
-      document.getElementById("panel-join").style.display = "block";
-      document.getElementById("home-error").textContent = "";
-      carregarSalasDisponiveis();
-    }
-
-    // ==================== PERGUNTAS COM FOTO ====================
-    function lerPerguntasPersonalizadas() {
-      try { return JSON.parse(localStorage.getItem(CUSTOM_Q_KEY) || "[]"); } catch (e) { return []; }
-    }
-
-    function atualizarContadorCustomQ() {
-      const el = document.getElementById("custom-q-count");
-      const sel = document.getElementById("room-theme");
-      const lista = lerPerguntasPersonalizadas();
-      if (el) el.textContent = `${lista.length} salvas`;
-
-      if (sel && lista.length && !sel.querySelector('option[value="Família / Fotos"]')) {
-        const opt = document.createElement("option");
-        opt.value = "Família / Fotos";
-        opt.textContent = "Família / Fotos (Com Foto)";
-        sel.prepend(opt);
-        sel.value = "Família / Fotos";
-      }
-    }
-
-    function prepararFotoPergunta(event) {
-      const file = event.target.files?.[0];
-      const preview = document.getElementById("custom-q-preview");
-      fotoPerguntaAtual = "";
-      if (!file) {
-        if (preview) preview.style.display = "none";
-        return;
-      }
-
-      const reader = new FileReader();
-      reader.onload = () => {
-        const img = new Image();
-        img.onload = () => {
-          const canvas = document.createElement("canvas");
-          const maxW = 640;
-          const scale = Math.min(1, maxW / img.width);
-          canvas.width = Math.round(img.width * scale);
-          canvas.height = Math.round(img.height * scale);
-          const ctx = canvas.getContext("2d");
-          ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
-          fotoPerguntaAtual = canvas.toDataURL("image/jpeg", 0.72);
-          if (preview) {
-            preview.src = fotoPerguntaAtual;
-            preview.style.display = "block";
-          }
-        };
-        img.src = reader.result;
-      };
-      reader.readAsDataURL(file);
-    }
-
-    function salvarPerguntaComFoto() {
-      const q = document.getElementById("custom-q-text").value.trim();
-      const opts = [0, 1, 2, 3].map(i => document.getElementById(`custom-opt-${i}`).value.trim());
-      const a = Number(document.getElementById("custom-correct").value);
-      const err = document.getElementById("home-error");
-
-      if (!q) { err.textContent = "Digite a pergunta (ex: Quem é essa criança?)."; return; }
-      if (opts.some(o => !o)) { err.textContent = "Preencha as 4 opções (A, B, C e D)."; return; }
-
-      const lista = lerPerguntasPersonalizadas();
-      lista.push({ q, opts, a, photo: fotoPerguntaAtual || "" });
-      try {
-        localStorage.setItem(CUSTOM_Q_KEY, JSON.stringify(lista));
-      } catch (e) {
-        err.textContent = "Memória cheia! Clique em Limpar Fotos ou use imagens menores.";
-        return;
-      }
-
-      fotoPerguntaAtual = "";
-      document.getElementById("custom-q-text").value = "";
-      document.getElementById("custom-q-photo").value = "";
-      document.getElementById("custom-q-preview").style.display = "none";
-      [0, 1, 2, 3].forEach(i => { document.getElementById(`custom-opt-${i}`).value = ""; });
-      err.textContent = "Pergunta com foto salva! Selecione 'Família / Fotos' para jogar.";
-      atualizarContadorCustomQ();
-    }
-
-    function limparPerguntasPersonalizadas() {
-      localStorage.removeItem(CUSTOM_Q_KEY);
-      fotoPerguntaAtual = "";
-      document.getElementById("custom-q-preview").style.display = "none";
-      const sel = document.getElementById("room-theme");
-      const opt = sel?.querySelector('option[value="Família / Fotos"]');
-      if (opt) opt.remove();
-      atualizarContadorCustomQ();
-    }
-
-    function encerrarSalaAoFechar() {
-      if (!state.isHost || state.isSolo || !state.roomKey) return;
-      removerSalaLocal(state.roomKey);
-      if (useFirebase) {
-        const url = `${dbUrl}/salas/${state.roomKey}.json`;
-        fetch(url, { method: "DELETE", keepalive: true }).catch(() => {});
-      }
-    }
-
-    function selecionarPerguntasSemRepetir(theme, totalDesejado = PERGUNTAS_POR_PARTIDA_PADRAO) {
-      const banco = theme === "Família / Fotos"
-        ? (lerPerguntasPersonalizadas().length ? lerPerguntasPersonalizadas() : BANCO_PERGUNTAS["Cultura Geral"])
-        : (BANCO_PERGUNTAS[theme] || []);
-
-      let usadasPorTema = {};
-      try { usadasPorTema = JSON.parse(localStorage.getItem(USED_Q_KEY) || "{}"); } catch (e) {}
-
-      let usadas = Array.isArray(usadasPorTema[theme]) ? usadasPorTema[theme] : [];
-      let disponiveis = banco
-        .map((item, idx) => ({ item, idx }))
-        .filter(({ idx }) => !usadas.includes(idx));
-
-      if (disponiveis.length < totalDesejado && banco.length >= totalDesejado) {
-        usadas = [];
-        disponiveis = banco.map((item, idx) => ({ item, idx }));
-      }
-
-      const escolhidas = embaralhar(disponiveis).slice(0, Math.min(totalDesejado, disponiveis.length));
-      usadasPorTema[theme] = [...new Set([...usadas, ...escolhidas.map(e => e.idx)])];
-      try { localStorage.setItem(USED_Q_KEY, JSON.stringify(usadasPorTema)); } catch (e) {}
-
-      return escolhidas.map(e => e.item);
-    }
-
-    function chaveJogadorRanking(name) {
-      return (name || "Jogador").trim().toLowerCase().replace(/[^a-z0-9]/g, "_") || "jogador";
-    }
-    function lerRankingLocal() {
-      try { return JSON.parse(localStorage.getItem(LOCAL_RANK_KEY) || "{}"); } catch (e) { return {}; }
-    }
-    function salvarRankingLocal(map) {
-      try { localStorage.setItem(LOCAL_RANK_KEY, JSON.stringify(map)); } catch (e) {}
-    }
-
-    function renderRankingInto(targetId, rankMap) {
-      const box = document.getElementById(targetId);
-      if (!box) return;
-      const lista = Object.values(rankMap || {})
-        .sort((a, b) => (b.wins || 0) - (a.wins || 0) || (b.totalPoints || 0) - (a.totalPoints || 0))
-        .slice(0, 8);
-
-      if (!lista.length) {
-        box.innerHTML = `<p class="hint" style="margin:4px 0;">Ainda não há partidas finalizadas.</p>`;
-        return;
-      }
-
-      box.innerHTML = lista.map((r, i) => {
-        const medal = i === 0 ? "🥇" : i === 1 ? "🥈" : i === 2 ? "🥉" : `${i + 1}º`;
-        return `<div class="champ-row"><span>${medal} <strong>${escapeHtml(r.name)}</strong></span><span class="champ-stats">${r.wins || 0} vit. • ${r.totalPoints || 0} pts</span></div>`;
-      }).join("");
-    }
-
-    async function carregarRanking() {
-      let rank = lerRankingLocal();
-      if (useFirebase) {
-        try {
-          const res = await fetch(`${dbUrl}/ranking.json`);
-          if (res.ok) {
-            const remote = await res.json();
-            if (remote && typeof remote === "object") {
-              rank = { ...rank, ...remote };
-              salvarRankingLocal(rank);
-            }
-          }
-        } catch (e) {}
-      }
-      renderRankingInto("home-ranking-list", rank);
-      renderRankingInto("podium-ranking-list", rank);
-    }
-
-    async function registrarResultadoPartida() {
-      if (state.matchRecorded) return;
-      state.matchRecorded = true;
-
-      const playersArr = Object.values(state.players || {});
-      if (!playersArr.length) return;
-
-      const sorted = [...playersArr].sort((a, b) => (b.score || 0) - (a.score || 0));
-      const topScore = sorted[0]?.score || 0;
-      const winners = sorted.filter(p => (p.score || 0) === topScore && topScore > 0);
-
-      const banner = document.getElementById("winner-banner");
-      if (banner) {
-        banner.textContent = winners.length
-          ? `👑 Campeão da rodada: ${winners.map(w => w.name).join(" e ")} (${topScore} pts)`
-          : "Partida encerrada sem pontuação.";
-      }
-
-      if (!state.isHost && !state.isSolo) {
-        await carregarRanking();
-        return;
-      }
-
-      const rank = lerRankingLocal();
-      for (const p of sorted) {
-        const k = chaveJogadorRanking(p.name);
-        const atual = rank[k] || { name: p.name, wins: 0, totalPoints: 0, matches: 0 };
-        const ganhou = winners.some(w => w.id === p.id);
-        rank[k] = {
-          name: p.name,
-          wins: (atual.wins || 0) + (ganhou ? 1 : 0),
-          totalPoints: (atual.totalPoints || 0) + (p.score || 0),
-          matches: (atual.matches || 0) + 1,
-          updatedAt: Date.now()
-        };
-      }
-
-      salvarRankingLocal(rank);
-      if (useFirebase) {
-        try {
-          await fetch(`${dbUrl}/ranking.json`, {
-            method: "PATCH",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify(rank)
-          });
-        } catch (e) {}
-      }
-      await carregarRanking();
-    }
-
-    function pararVoz() { if ("speechSynthesis" in window) window.speechSynthesis.cancel(); }
-    function alternarVoz() {
-      vozAtiva = !vozAtiva;
-      document.getElementById("btn-toggle-voice").textContent = vozAtiva ? "🔊 Voz: LIGADA" : "🔇 Voz: DESLIGADA";
-      if (!vozAtiva) pararVoz();
-      else if (document.getElementById("screen-quiz").classList.contains("active")) lerPerguntaAtual();
-    }
-    function falarTexto(texto) {
-      if (!vozAtiva || !("speechSynthesis" in window)) return;
-      pararVoz();
-      const utter = new SpeechSynthesisUtterance(texto);
-      utter.lang = "pt-BR"; utter.rate = 0.95;
-      window.speechSynthesis.speak(utter);
-    }
-    function lerPerguntaAtual() {
-      const q = state.questions[state.qIndex];
-      if (!q) return;
-      const opcoes = q.opts.map((opt, i) => `Opção ${LETRAS[i]}: ${opt}.`).join(" ");
-      falarTexto(`Pergunta ${state.qIndex + 1}: ${q.q} ${opcoes}`);
-    }
-
-    function normalizarSenha(s) {
-      return (s || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-zA-Z0-9]/g, "").toLowerCase();
-    }
-    function gerarLinkSala(passRaw) {
-      const base = window.location.href.split("?")[0];
-      return `${base}?senha=${encodeURIComponent(passRaw || state.roomPassRaw)}`;
-    }
-    function showScreen(id) {
-      document.querySelectorAll(".screen").forEach(s => s.classList.remove("active"));
-      document.getElementById(id).classList.add("active");
-      if (id !== "screen-quiz") pararVoz();
-      if (id === "screen-home") carregarRanking();
-    }
-    function togglePass(id) {
-      const el = document.getElementById(id);
-      el.type = el.type === "password" ? "text" : "password";
-    }
-    function setLobbyOnline(online, text) {
-      const st = document.getElementById("lobby-status");
-      ["btn-copy-pass", "btn-copy-link", "btn-share-all", "btn-wpp"].forEach(id => {
-        const el = document.getElementById(id);
-        if (el) el.disabled = !online;
-      });
-      st.className = "status-badge " + (online ? "status-online" : "status-wait");
-      st.textContent = text || (online ? "🟢 SALA ONLINE — Pronta para enviar para a família!" : "⏳ Criando sala...");
-      const preview = document.getElementById("lobby-link-preview");
-      if (preview) preview.textContent = online ? gerarLinkSala(state.roomPassRaw) : "Link direto será gerado ao ficar online...";
-    }
-    function escapeHtml(str) {
-      return String(str).replace(/[&<>"']/g, m => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[m]));
-    }
-    function salvarSalaLocal(info) {
-      try {
-        const list = JSON.parse(localStorage.getItem(LOCAL_ROOMS_KEY) || "[]").filter(r => r.key !== info.key);
-        list.unshift(info);
-        localStorage.setItem(LOCAL_ROOMS_KEY, JSON.stringify(list.slice(0, 10)));
-      } catch (e) {}
-    }
-    function removerSalaLocal(key) {
-      try {
-        const list = JSON.parse(localStorage.getItem(LOCAL_ROOMS_KEY) || "[]").filter(r => r.key !== key);
-        localStorage.setItem(LOCAL_ROOMS_KEY, JSON.stringify(list));
-      } catch (e) {}
-    }
-
-    async function carregarSalasDisponiveis() {
-      const box = document.getElementById("rooms-list");
-      box.innerHTML = `<p class="hint" style="margin:4px 0;">⏳ Buscando salas criadas...</p>`;
-      let salas = [];
-
-      if (useFirebase) {
-        try {
-          const res = await fetch(`${dbUrl}/salas.json`);
-          if (!res.ok) throw new Error("RTDB GET falhou");
-          const data = await res.json();
-          const agora = Date.now();
-          if (data && typeof data === "object") {
-            Object.entries(data).forEach(([key, room]) => {
-              if (!room || room.status === "closed" || room.hostLeft) return;
-              if (room.updatedAt && agora - room.updatedAt > 6 * 60 * 60 * 1000) return;
-              const playersArr = room.players ? Object.values(room.players) : [];
-              const hostObj = playersArr.find(p => p.isHost);
-              if (!hostObj) return;
-              salas.push({
-                key, passRaw: room.passRaw || key, theme: room.theme || "Cultura Geral",
-                hostName: hostObj.name, count: playersArr.length, status: room.status || "lobby"
-              });
-            });
-          }
-        } catch (e) {
-          box.innerHTML = `<p class="hint" style="margin:4px 0; color:#fca5a5;">Erro ao buscar salas no Firebase. Confira as regras do Realtime Database.</p>`;
-          return;
-        }
-      } else {
-        try { salas = JSON.parse(localStorage.getItem(LOCAL_ROOMS_KEY) || "[]"); } catch (e) {}
-      }
-
-      if (!salas.length) {
-        box.innerHTML = `<p class="hint" style="margin:4px 0;">Nenhuma sala aberta no momento.</p>`;
-        return;
-      }
-
-      box.innerHTML = "";
-      salas.forEach(s => {
-        const card = document.createElement("div");
-        card.className = "room-card";
-        const isPlaying = s.status === "playing";
-        card.innerHTML = `
-          <div class="room-card-info">
-            <strong>${escapeHtml(s.theme)}</strong>
-            <div class="room-card-meta">Host: ${escapeHtml(s.hostName)} • ${s.count || 1} jog.</div>
-          </div>
-          <span class="room-badge ${isPlaying ? "room-badge-playing" : "room-badge-lobby"}">${isPlaying ? "Em jogo" : "Aberta"}</span>
-        `;
-        card.onclick = () => {
-          document.getElementById("join-pass").value = s.passRaw || s.key;
-          document.getElementById("home-error").textContent = "Sala selecionada! Confira seu nome e clique em Entrar na Sala.";
-        };
-        box.appendChild(card);
-      });
-    }
-
-    function renderLobbyPlayers() {
-      const list = document.getElementById("lobby-players");
-      list.innerHTML = "";
-      const arr = Object.values(state.players);
-      arr.forEach(p => {
-        const li = document.createElement("li");
-        li.className = "player-item";
-        li.innerHTML = `<span>${escapeHtml(p.name)}</span>${p.isHost ? '<span class="host-tag">HOST</span>' : ''}`;
-        list.appendChild(li);
-      });
-      document.getElementById("player-count").textContent = arr.length === 1 ? "1 jogador na sala" : `${arr.length} jogadores na sala`;
-      document.getElementById("btn-start-game").style.display = state.isHost ? "block" : "none";
-      document.getElementById("lobby-wait-msg").textContent = state.isHost
-        ? (arr.length === 1 ? `Compartilhe o link e a senha (${state.questionCount} perguntas • ${state.questionTime}s) ou comece sozinho.` : `Todos prontos? (${state.questionCount} perguntas • ${state.questionTime}s)`)
-        : "Aguardando o anfitrião iniciar a partida...";
-    }
-
-    function renderLiveBoard() {
-      const board = document.getElementById("live-board");
-      const list = document.getElementById("live-players-list");
-      const sorted = Object.values(state.players).sort((a, b) => (b.score || 0) - (a.score || 0));
-      list.innerHTML = "";
-      sorted.forEach(p => {
-        const jaRespondeu = p.answeredQ === state.qIndex;
-        const badge = jaRespondeu ? '<span class="badge-answered">✅ Respondeu</span>' : '<span class="badge-thinking">⏳ Pensando...</span>';
-        const row = document.createElement("div");
-        row.className = "live-row";
-        row.innerHTML = `<span><strong>${escapeHtml(p.name)}</strong>${badge}</span><span style="color:var(--cyan); font-weight:700;">${p.score || 0} pts</span>`;
-        list.appendChild(row);
-      });
-
-      const cd = document.getElementById("live-countdown");
-      if (state.answered) {
-        board.classList.add("show");
-        if (state.qIndex + 1 >= state.questions.length) {
-          cd.textContent = "Finalizando...";
-        } else if (state.isHost || state.isSolo) {
-          cd.textContent = `Próxima em ${state.autoCountdown}s...`;
-        } else {
-          cd.textContent = "Aguardando próxima...";
-        }
-      } else {
-        board.classList.remove("show");
-        cd.textContent = "";
-      }
-    }
-
-    function embaralhar(arr) {
-      const copy = [...arr];
-      for (let i = copy.length - 1; i > 0; i--) {
-        const j = Math.floor(Math.random() * (i + 1));
-        [copy[i], copy[j]] = [copy[j], copy[i]];
-      }
-      return copy;
-    }
-
-    async function criarSala() {
-      const name = document.getElementById("player-name").value.trim();
-      const passRaw = document.getElementById("create-pass").value.trim();
-      const key = normalizarSenha(passRaw);
-      const err = document.getElementById("home-error");
-      err.textContent = "";
-      if (!name) { err.textContent = "Digite seu nome primeiro."; return; }
-      if (key.length < 3) { err.textContent = "Crie uma senha com pelo menos 3 letras ou números."; return; }
-
-      const { questionCount, questionTime } = obterConfigPartida();
-      state.name = name; state.isHost = true; state.isSolo = false; state.gameStopped = false;
-      state.roomPassRaw = passRaw; state.roomKey = key;
-      state.theme = document.getElementById("room-theme").value;
-      state.questionCount = questionCount;
-      state.questionTime = questionTime;
-      state.players = { [state.id]: { id: state.id, name, score: 0, isHost: true, answeredQ: -1 } };
-
-      document.getElementById("lobby-theme").textContent = state.theme;
-      document.getElementById("lobby-pass").textContent = passRaw;
-      setLobbyOnline(false, "⏳ Criando sala...");
-      renderLobbyPlayers();
-      showScreen("screen-lobby");
-      salvarSalaLocal({ key, passRaw, theme: state.theme, hostName: name, count: 1, status: "lobby" });
-
-      if (useFirebase) {
-        try {
-          const res = await fetch(`${dbUrl}/salas/${key}.json`, {
-            method: "PUT",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({
-              theme: state.theme, passRaw, status: "lobby", hostLeft: false,
-              questionCount, questionTime,
-              currentQ: 0, players: state.players, questions: [], updatedAt: Date.now()
-            })
-          });
-          if (!res.ok) throw new Error("RTDB PUT falhou");
-          setLobbyOnline(true);
-          iniciarPollingFirebase();
-        } catch (e) {
-          setLobbyOnline(false, "❌ Erro ao conectar no Firebase. Verifique as regras.");
-          document.getElementById("lobby-status").className = "status-badge status-error";
-        }
-      } else {
-        iniciarHostPeerJS(key);
-      }
-    }
-
-    function iniciarHostPeerJS(key) {
-      limparRede();
-      peer = new Peer(`quizfamilia-sala-${key}`, { config: { iceServers: [{ urls: "stun:stun.l.google.com:19302" }] } });
-      peer.on("open", () => setLobbyOnline(true));
-      peer.on("error", (err) => {
-        setLobbyOnline(false, err.type === "unavailable-id" ? "❌ Senha já em uso!" : `❌ Erro (${err.type})`);
-        document.getElementById("lobby-status").className = "status-badge status-error";
-      });
-      peer.on("connection", (conn) => {
-        conn.on("open", () => { conns[conn.peer] = conn; });
-        conn.on("data", (msg) => {
-          if (msg.type === "JOIN") {
-            state.players[msg.player.id] = { ...msg.player, score: 0, isHost: false, answeredQ: -1 };
-            renderLobbyPlayers();
-            broadcastPeer({ type: "LOBBY_UPDATE", players: state.players, theme: state.theme, questionCount: state.questionCount, questionTime: state.questionTime });
-          } else if (msg.type === "ANSWERED") {
-            if (state.players[msg.id]) { state.players[msg.id].score = msg.score; state.players[msg.id].answeredQ = msg.qIndex; }
-            broadcastPeer({ type: "PLAYERS_SYNC", players: state.players });
-            if (document.getElementById("screen-quiz").classList.contains("active")) renderLiveBoard();
-            if (document.getElementById("screen-podium").classList.contains("active")) renderPodium();
-          }
-        });
-        conn.on("close", () => delete conns[conn.peer]);
-      });
-    }
-    function broadcastPeer(msg) { Object.values(conns).forEach(c => { if (c.open) c.send(msg); }); }
-
-    async function entrarSala() {
-      const name = document.getElementById("player-name").value.trim();
-      const passRaw = document.getElementById("join-pass").value.trim();
-      const key = normalizarSenha(passRaw);
-      const err = document.getElementById("home-error");
-      err.textContent = "";
-      if (!name) { err.textContent = "Digite seu nome primeiro."; return; }
-      if (key.length < 3) { err.textContent = "Digite a senha correta da sala."; return; }
-
-      state.name = name; state.isHost = false; state.isSolo = false; state.gameStopped = false;
-      state.roomPassRaw = passRaw; state.roomKey = key;
-
-      if (useFirebase) {
-        err.textContent = "Conectando...";
-        try {
-          const res = await fetch(`${dbUrl}/salas/${key}.json`);
-          if (!res.ok) throw new Error();
-          const data = await res.json();
-          if (!data || data.status === "closed" || data.hostLeft) {
-            err.textContent = "Essa sala foi encerrada ou não existe.";
-            return;
-          }
-          state.theme = data.theme;
-          state.questionCount = Number(data.questionCount) || PERGUNTAS_POR_PARTIDA_PADRAO;
-          state.questionTime = Number(data.questionTime) || TEMPO_PERGUNTA_PADRAO;
-          state.players = data.players || {};
-          state.players[state.id] = { id: state.id, name, score: 0, isHost: false, answeredQ: -1 };
-          await fetch(`${dbUrl}/salas/${key}/players/${state.id}.json`, {
-            method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify(state.players[state.id])
-          });
-          document.getElementById("lobby-theme").textContent = state.theme;
-          document.getElementById("lobby-pass").textContent = data.passRaw || passRaw;
-          setLobbyOnline(true, "🟢 Conectado à sala!");
-          renderLobbyPlayers();
-          showScreen("screen-lobby");
-          iniciarPollingFirebase();
-        } catch (e) { err.textContent = "Erro ao conectar no Firebase."; }
-      } else {
-        conectarPeerComTentativas(key, 1, 3);
-      }
-    }
-
-    function conectarPeerComTentativas(key, tentativa, maxTentativas) {
-      const err = document.getElementById("home-error");
-      const btn = document.getElementById("btn-join");
-      btn.disabled = true;
-      err.textContent = `Tentando conectar... (${tentativa}/${maxTentativas})`;
-      limparRede();
-      peer = new Peer({ config: { iceServers: [{ urls: "stun:stun.l.google.com:19302" }] } });
-      let conectado = false;
-
-      peer.on("open", () => {
-        hostConn = peer.connect(`quizfamilia-sala-${key}`, { reliable: true });
-        const timeout = setTimeout(() => {
-          if (!conectado) {
-            if (tentativa < maxTentativas) conectarPeerComTentativas(key, tentativa + 1, maxTentativas);
-            else { btn.disabled = false; err.textContent = "Sala não encontrada!"; limparRede(); }
-          }
-        }, 4000);
-        hostConn.on("open", () => {
-          conectado = true; clearTimeout(timeout); btn.disabled = false; err.textContent = "";
-          hostConn.send({ type: "JOIN", player: { id: state.id, name: state.name } });
-          document.getElementById("lobby-pass").textContent = state.roomPassRaw;
-          setLobbyOnline(true, "🟢 Conectado à sala!");
-          showScreen("screen-lobby");
-        });
-        hostConn.on("data", (msg) => {
-          if (msg.type === "LOBBY_UPDATE") {
-            state.players = msg.players; state.theme = msg.theme;
-            if (msg.questionCount) state.questionCount = msg.questionCount;
-            if (msg.questionTime) state.questionTime = msg.questionTime;
-            document.getElementById("lobby-theme").textContent = state.theme; renderLobbyPlayers();
-          }
-          else if (msg.type === "PLAYERS_SYNC") { state.players = msg.players; if (document.getElementById("screen-quiz").classList.contains("active")) renderLiveBoard(); if (document.getElementById("screen-podium").classList.contains("active")) renderPodium(); }
-          else if (msg.type === "START_GAME") {
-            state.questions = msg.questions;
-            if (msg.questionTime) state.questionTime = msg.questionTime;
-            iniciarQuizLocal();
-          }
-          else if (msg.type === "NEXT_Q") { sincronizarPerguntaConvidado(msg.qIndex); }
-          else if (msg.type === "STOP_GAME") { encerrarPartidaPorParada(); }
-          else if (msg.type === "ROOM_CLOSED") { expulsarPorSalaFechada(); }
-          else if (msg.type === "BACK_TO_LOBBY") { renderLobbyPlayers(); showScreen("screen-lobby"); }
-        });
-      });
-      peer.on("error", () => {
-        if (!conectado && tentativa < maxTentativas) conectarPeerComTentativas(key, tentativa + 1, maxTentativas);
-        else if (!conectado) { btn.disabled = false; err.textContent = "Sala não encontrada ou senha incorreta."; }
-      });
-    }
-
-    function expulsarPorSalaFechada() {
-      limparTimers();
-      pararVoz();
-      limparRede();
-      showScreen("screen-home");
-      document.getElementById("home-error").textContent = "O anfitrião saiu e a sala foi fechada.";
-      carregarSalasDisponiveis();
-    }
-
-    function iniciarPollingFirebase() {
-      if (pollInterval) clearInterval(pollInterval);
-      pollInterval = setInterval(async () => {
-        try {
-          const res = await fetch(`${dbUrl}/salas/${state.roomKey}.json`);
-          if (res.status === 404) {
-            if (!state.isHost) expulsarPorSalaFechada();
-            return;
-          }
-          if (!res.ok) return;
-          const data = await res.json();
-          if (!data || data.status === "closed" || data.hostLeft) {
-            if (!state.isHost) expulsarPorSalaFechada();
-            return;
-          }
-
-          state.players = data.players || {};
-          if (data.questionCount) state.questionCount = Number(data.questionCount);
-          if (data.questionTime) state.questionTime = Number(data.questionTime);
-
-          if (document.getElementById("screen-lobby").classList.contains("active")) {
-            renderLobbyPlayers();
-            if (data.status === "playing" && !state.isHost && data.questions?.length) {
-              state.questions = data.questions;
-              iniciarQuizLocal(data.currentQ || 0);
-            }
-          } else if (document.getElementById("screen-quiz").classList.contains("active")) {
-            if (data.status === "stopped" && !state.isHost) {
-              encerrarPartidaPorParada();
-              return;
-            }
-            if (!state.isHost && typeof data.currentQ === "number" && data.currentQ !== state.qIndex) {
-              sincronizarPerguntaConvidado(data.currentQ);
-              return;
-            }
-            if (state.answered) renderLiveBoard();
-          } else if (document.getElementById("screen-podium").classList.contains("active")) {
-            renderPodium();
-            if (data.status === "lobby" && !state.isHost) {
-              renderLobbyPlayers();
-              showScreen("screen-lobby");
-            }
-          }
-        } catch (e) {}
-      }, 1500);
-    }
-
-    function jogarSolo() {
-      const { questionCount, questionTime } = obterConfigPartida();
-      state.name = document.getElementById("player-name").value.trim() || "Você";
-      state.isHost = true; state.isSolo = true; state.gameStopped = false;
-      state.theme = document.getElementById("room-theme").value;
-      state.questionCount = questionCount;
-      state.questionTime = questionTime;
-      state.players = { [state.id]: { id: state.id, name: state.name, score: 0, isHost: true, answeredQ: -1 } };
-      state.questions = selecionarPerguntasSemRepetir(state.theme, questionCount);
-      iniciarQuizLocal(0);
-    }
-
-    async function iniciarPartidaHost() {
-      const perguntas = selecionarPerguntasSemRepetir(state.theme, state.questionCount);
-      state.questions = perguntas;
-      state.gameStopped = false;
-      Object.values(state.players).forEach(p => { p.score = 0; p.answeredQ = -1; });
-
-      if (useFirebase) {
-        await fetch(`${dbUrl}/salas/${state.roomKey}.json`, {
-          method: "PATCH", headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            status: "playing", currentQ: 0, questions: perguntas,
-            questionCount: state.questionCount, questionTime: state.questionTime,
-            players: state.players, updatedAt: Date.now()
-          })
-        });
-      } else {
-        broadcastPeer({ type: "START_GAME", questions: perguntas, questionTime: state.questionTime });
-      }
-      iniciarQuizLocal(0);
-    }
-
-    async function pararPartidaHost() {
-      state.gameStopped = true;
-      limparTimers();
-      pararVoz();
-      if (!state.isSolo) {
-        if (useFirebase) {
-          await fetch(`${dbUrl}/salas/${state.roomKey}.json`, {
-            method: "PATCH", headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ status: "stopped", updatedAt: Date.now() })
-          }).catch(() => {});
-        } else {
-          broadcastPeer({ type: "STOP_GAME" });
-        }
-      }
-      encerrarPartidaPorParada();
-    }
-
-    function encerrarPartidaPorParada() {
-      limparTimers();
-      pararVoz();
-      finalizarQuiz();
-    }
-
-    function iniciarQuizLocal(startQ = 0) {
-      state.qIndex = startQ;
-      state.score = 0;
-      state.matchRecorded = false;
-      state.gameStopped = false;
-      document.getElementById("btn-stop-game").style.display = (state.isHost || state.isSolo) ? "inline-flex" : "none";
-      showScreen("screen-quiz");
-      mostrarPergunta();
-    }
-
-    function sincronizarPerguntaConvidado(novoIdx) {
-      limparTimers();
-      if (novoIdx >= state.questions.length) {
-        finalizarQuiz();
-        return;
-      }
-      state.qIndex = novoIdx;
-      mostrarPergunta();
-    }
-
-    function mostrarPergunta() {
-      limparTimers();
-      pararVoz();
-      state.answered = false;
-      const q = state.questions[state.qIndex];
-      if (!q) { finalizarQuiz(); return; }
-
-      document.getElementById("quiz-progress").textContent = `Pergunta ${state.qIndex + 1}/${state.questions.length}`;
-      document.getElementById("quiz-score").textContent = `${state.score} pts`;
-      document.getElementById("question-text").textContent = q.q;
-
-      const photoEl = document.getElementById("question-photo");
-      if (photoEl) {
-        if (q.photo) {
-          photoEl.src = q.photo;
-          photoEl.style.display = "block";
-        } else {
-          photoEl.removeAttribute("src");
-          photoEl.style.display = "none";
-        }
-      }
-
-      document.getElementById("quiz-feedback").textContent = "";
-      document.getElementById("live-board").classList.remove("show");
-      document.getElementById("live-countdown").textContent = "";
-
-      const box = document.getElementById("options-box");
-      box.innerHTML = "";
-      q.opts.forEach((opt, idx) => {
-        const btn = document.createElement("button");
-        btn.className = "opt-btn";
-        btn.innerHTML = `<strong style="color:var(--cyan); margin-right:6px;">${LETRAS[idx]})</strong> ${escapeHtml(opt)}`;
-        btn.onclick = () => responder(idx, btn);
-        box.appendChild(btn);
-      });
-
-      state.timeLeft = state.questionTime || TEMPO_PERGUNTA_PADRAO;
-      atualizarTimer();
-      state.timer = setInterval(() => {
-        state.timeLeft--; atualizarTimer();
-        if (state.timeLeft <= 0) { clearInterval(state.timer); responder(-1, null); }
-      }, 1000);
-      setTimeout(() => lerPerguntaAtual(), 350);
-    }
-
-    function atualizarTimer() {
-      const total = state.questionTime || TEMPO_PERGUNTA_PADRAO;
-      document.getElementById("timer-fill").style.width = Math.max(0, (state.timeLeft / total) * 100) + "%";
-      document.getElementById("quiz-time-text").textContent = `${state.timeLeft}s`;
-    }
-
-    async function responder(idx, btn) {
-      if (state.answered || state.gameStopped) return;
-      state.answered = true; clearInterval(state.timer); pararVoz();
-
-      const q = state.questions[state.qIndex];
-      const buttons = document.querySelectorAll(".opt-btn");
-      buttons.forEach(b => b.disabled = true);
-
-      if (idx === q.a) {
-        if (btn) btn.classList.add("correct");
-        const bonus = Math.max(10, state.timeLeft * 5);
-        state.score += bonus;
-        document.getElementById("quiz-feedback").textContent = `✅ Acertou! +${bonus} pts`;
-      } else {
-        if (btn) btn.classList.add("wrong");
-        buttons[q.a].classList.add("correct");
-        document.getElementById("quiz-feedback").textContent = idx === -1 ? "⏰ Tempo esgotado!" : "❌ Quase! A correta está em verde.";
-      }
-      document.getElementById("quiz-score").textContent = `${state.score} pts`;
-
-      if (!state.players[state.id]) state.players[state.id] = { id: state.id, name: state.name, score: 0, isHost: state.isHost, answeredQ: -1 };
-      state.players[state.id].score = state.score;
-      state.players[state.id].answeredQ = state.qIndex;
-
-      if (!state.isSolo) {
-        if (useFirebase) {
-          fetch(`${dbUrl}/salas/${state.roomKey}/players/${state.id}.json`, {
-            method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ score: state.score, answeredQ: state.qIndex })
-          }).catch(() => {});
-        } else if (state.isHost) broadcastPeer({ type: "PLAYERS_SYNC", players: state.players });
-        else if (hostConn?.open) hostConn.send({ type: "ANSWERED", id: state.id, score: state.score, qIndex: state.qIndex });
-      }
-
-      if (state.isHost || state.isSolo) {
-        iniciarContagemAutomatica();
-      } else {
-        renderLiveBoard();
-      }
-    }
-
-    function iniciarContagemAutomatica() {
-      clearInterval(state.autoAdvanceTimer);
-      state.autoCountdown = INTERVALO_AUTO_SEG;
-      renderLiveBoard();
-
-      state.autoAdvanceTimer = setInterval(async () => {
-        if (state.gameStopped) { clearInterval(state.autoAdvanceTimer); return; }
-        state.autoCountdown--;
-        renderLiveBoard();
-        if (state.autoCountdown <= 0) {
-          clearInterval(state.autoAdvanceTimer);
-          const nextQ = state.qIndex + 1;
-          if (nextQ >= state.questions.length) {
-            finalizarQuiz();
-            return;
-          }
-          if (!state.isSolo) {
-            if (useFirebase) {
-              await fetch(`${dbUrl}/salas/${state.roomKey}.json`, {
-                method: "PATCH", headers: { "Content-Type": "application/json" },
-                body: JSON.stringify({ currentQ: nextQ, updatedAt: Date.now() })
-              }).catch(() => {});
-            } else {
-              broadcastPeer({ type: "NEXT_Q", qIndex: nextQ });
-            }
-          }
-          state.qIndex = nextQ;
-          mostrarPergunta();
-        }
-      }, 1000);
-    }
-
-    async function finalizarQuiz() {
-      limparTimers();
-      pararVoz();
-      renderPodium();
-      showScreen("screen-podium");
-      lancarConfetes();
-      await registrarResultadoPartida();
-    }
-
-    function renderPodium() {
-      const box = document.getElementById("podium-list");
-      box.innerHTML = "";
-      Object.values(state.players).sort((a, b) => (b.score || 0) - (a.score || 0)).forEach((p, i) => {
-        const div = document.createElement("div");
-        div.className = "podium-item" + (i === 0 ? " first" : "");
-        const medal = i === 0 ? "🥇" : i === 1 ? "🥈" : i === 2 ? "🥉" : `${i + 1}º`;
-        div.innerHTML = `<span>${medal} ${escapeHtml(p.name)}</span><span style="color:var(--cyan);">${p.score || 0} pts</span>`;
-        box.appendChild(div);
-      });
-    }
-
-    async function voltarAoLobby() {
-      limparTimers();
-      if (state.isSolo) { showScreen("screen-home"); return; }
-      if (state.isHost) {
-        state.gameStopped = false;
-        if (useFirebase) {
-          await fetch(`${dbUrl}/salas/${state.roomKey}.json`, {
-            method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ status: "lobby", currentQ: 0, updatedAt: Date.now() })
-          });
-        } else broadcastPeer({ type: "BACK_TO_LOBBY" });
-      }
-      renderLobbyPlayers();
-      showScreen("screen-lobby");
-    }
-
-    function copiarSenha() { navigator.clipboard?.writeText(state.roomPassRaw); }
-    function copiarLink() { navigator.clipboard?.writeText(gerarLinkSala(state.roomPassRaw)); }
-    function compartilharLinkESenha() {
-      const link = gerarLinkSala(state.roomPassRaw);
-      const texto = `Vem jogar QuizFamília Neon!\nTema: ${state.theme}\nSenha: ${state.roomPassRaw}\nLink: ${link}`;
-      if (navigator.share) navigator.share({ title: "QuizFamília Neon", text: texto, url: link }).catch(() => {});
-      else navigator.clipboard?.writeText(texto);
-    }
-    function enviarWhatsApp() {
-      const link = gerarLinkSala(state.roomPassRaw);
-      const msg = `Vem jogar QuizFamília Neon!\nTema: ${state.theme}\nSenha da sala: ${state.roomPassRaw}\nEntrar direto: ${link}`;
-      window.open(`https://wa.me/?text=${encodeURIComponent(msg)}`, "_blank");
-    }
-
-    function limparTimers() {
-      if (state.timer) { clearInterval(state.timer); state.timer = null; }
-      if (state.autoAdvanceTimer) { clearInterval(state.autoAdvanceTimer); state.autoAdvanceTimer = null; }
-    }
-
-    function limparRede() {
-      if (pollInterval) { clearInterval(pollInterval); pollInterval = null; }
-      if (hostConn) { try { hostConn.close(); } catch (e) {} hostConn = null; }
-      if (peer) { try { peer.destroy(); } catch (e) {} peer = null; }
-      conns = {};
-    }
-
-    async function sairSala() {
-      limparTimers();
-      pararVoz();
-      const wasHost = state.isHost && !state.isSolo;
-      const key = state.roomKey;
-
-      if (wasHost && key) {
-        removerSalaLocal(key);
-        if (useFirebase) {
-          try {
-            await fetch(`${dbUrl}/salas/${key}.json`, {
-              method: "PATCH",
-              headers: { "Content-Type": "application/json" },
-              body: JSON.stringify({ status: "closed", hostLeft: true, updatedAt: Date.now() })
-            });
-            await fetch(`${dbUrl}/salas/${key}.json`, { method: "DELETE" });
-          } catch (e) {}
-        } else {
-          broadcastPeer({ type: "ROOM_CLOSED" });
-        }
-      } else if (!state.isSolo && key && useFirebase) {
-        fetch(`${dbUrl}/salas/${key}/players/${state.id}.json`, { method: "DELETE" }).catch(() => {});
-      }
-
-      state.roomKey = "";
-      state.isHost = false;
-      limparRede();
-      showScreen("screen-home");
-      carregarSalasDisponiveis();
-    }
-
-    function lancarConfetes() {
-      const canvas = document.getElementById("confetti");
-      const ctx = canvas.getContext("2d");
-      canvas.width = window.innerWidth; canvas.height = window.innerHeight;
-      const cores = ["#22d3ee", "#a855f7", "#ec4899", "#facc15", "#22c55e"];
-      const pecas = Array.from({ length: 80 }, () => ({
-        x: Math.random() * canvas.width, y: -20 - Math.random() * 100,
-        r: 4 + Math.random() * 5, c: cores[Math.floor(Math.random() * cores.length)], v: 2 + Math.random() * 4
-      }));
-      let frames = 0;
-      (function draw() {
-        ctx.clearRect(0, 0, canvas.width, canvas.height);
-        pecas.forEach(p => { p.y += p.v; ctx.fillStyle = p.c; ctx.fillRect(p.x, p.y, p.r, p.r); });
-        if (++frames < 120) requestAnimationFrame(draw);
-        else ctx.clearRect(0, 0, canvas.width, canvas.height);
-      })();
-    }
-  </script>
+
+<header>
+  <div class="logo">MUNDO <span>AGORA AI</span></div>
+  <div class="status">● CENTRAL INTELIGENTE</div>
+</header>
+
+<main class="container">
+
+<section class="hero">
+  <small>✦ INTELIGÊNCIA ARTIFICIAL • INFORMAÇÃO</small>
+  <h1>O mundo acontece.<br>Você fica sabendo.</h1>
+  <p>
+    Informação, descobertas e acontecimentos do mundo.
+    Nossa central inteligente organiza os assuntos
+    mais importantes para você.
+  </p>
+  <button class="ai-button" onclick="atualizarNoticias()">
+    ✦ ATUALIZAR INFORMAÇÕES
+  </button>
+</section>
+
+<div class="search">
+  <input id="searchInput"
+  placeholder="Pesquisar assunto, notícia ou acontecimento...">
+  <button class="ai-button" onclick="pesquisar()">PESQUISAR</button>
+</div>
+
+<div class="categories">
+  <button class="category active" onclick="filtrar('Todas',this)">Todas</button>
+  <button class="category" onclick="filtrar('Tecnologia',this)">Tecnologia</button>
+  <button class="category" onclick="filtrar('Mundo',this)">Mundo</button>
+  <button class="category" onclick="filtrar('Economia',this)">Economia</button>
+  <button class="category" onclick="filtrar('Ciência',this)">Ciência</button>
+  <button class="category" onclick="filtrar('Política',this)">Política</button>
+  <button class="category" onclick="filtrar('Entretenimento',this)">Entretenimento</button>
+</div>
+
+<div class="section-title">
+  <h2>Últimas informações</h2>
+  <span style="color:#8997ad;font-size:12px" id="total">0 matérias</span>
+</div>
+
+<div class="news-grid" id="newsGrid"></div>
+
+<section class="article-view" id="articleView">
+  <button class="category" onclick="fecharMateria()">← VOLTAR</button>
+  <div id="articleContent"></div>
+</section>
+
+<section class="ai-panel">
+  <h2>✦ Central de Inteligência AI</h2>
+  <p id="aiStatus">
+    Sistema preparado. Aguardando conexão com a central
+    de pesquisa e inteligência artificial.
+  </p>
+  <button class="ai-button" onclick="atualizarNoticias()">
+    INICIAR PESQUISA INTELIGENTE
+  </button>
+</section>
+
+</main>
+
+<footer>
+  MUNDO AGORA AI © 2026<br>
+  Informação responsável. Fontes identificadas. Tecnologia inteligente.
+</footer>
+
+<script>
+const API = "/api";
+
+let noticias = [];
+let categoriaAtual = "Todas";
+
+const cores = {
+  Tecnologia:"#8c78ff",
+  Mundo:"#36c7e8",
+  Economia:"#45d69b",
+  Ciência:"#e7b84c",
+  Política:"#ff7185",
+  Entretenimento:"#f18bce"
+};
+
+// Notícias de demonstração.
+// Não são notícias atuais ou verificadas.
+const demonstracao = [
+{
+ categoria:"Tecnologia",
+ titulo:"A inteligência artificial está transformando o mundo",
+ resumo:"Uma visão sobre como as novas tecnologias estão mudando a maneira como trabalhamos, aprendemos e nos comunicamos.",
+ texto:"A inteligência artificial vem ampliando as possibilidades em diferentes setores. Esta matéria é apenas um exemplo demonstrativo. Consulte fontes atualizadas antes de tratar qualquer informação como notícia real.",
+ fonte:"Conteúdo demonstrativo"
+},
+{
+ categoria:"Ciência",
+ titulo:"As descobertas científicas que merecem atenção",
+ resumo:"Pesquisas e avanços científicos podem abrir novas possibilidades para a sociedade.",
+ texto:"A ciência continua contribuindo para o desenvolvimento humano. Este conteúdo é demonstrativo e não representa uma descoberta específica verificada.",
+ fonte:"Conteúdo demonstrativo"
+},
+{
+ categoria:"Economia",
+ titulo:"O cenário econômico e seus impactos no cotidiano",
+ resumo:"Entenda como mudanças econômicas podem influenciar empresas, consumidores e mercados.",
+ texto:"A economia é influenciada por diversos fatores. Esta matéria é um modelo editorial, sem dados econômicos atuais verificados.",
+ fonte:"Conteúdo demonstrativo"
+},
+{
+ categoria:"Mundo",
+ titulo:"Os acontecimentos internacionais em destaque",
+ resumo:"Acompanhe os principais assuntos que movimentam diferentes regiões do planeta.",
+ texto:"Esta matéria exemplifica o formato editorial do portal. Não descreve um acontecimento real confirmado.",
+ fonte:"Conteúdo demonstrativo"
+}
+];
+
+function renderizar(lista) {
+  const grid = document.getElementById("newsGrid");
+  grid.innerHTML = "";
+
+  document.getElementById("total").textContent =
+    lista.length + " matérias";
+
+  lista.forEach((n,i) => {
+    const cor = cores[n.categoria] || "#8c78ff";
+    const card = document.createElement("article");
+    card.className = "news";
+    card.style.setProperty("--color",cor);
+
+    const tag = document.createElement("span");
+    tag.className = "tag";
+    tag.textContent = n.categoria || "Geral";
+
+    const title = document.createElement("h3");
+    title.textContent = n.titulo;
+
+    const summary = document.createElement("p");
+    summary.textContent = n.resumo;
+
+    const meta = document.createElement("div");
+    meta.className = "meta";
+
+    const source = document.createElement("span");
+    source.textContent = n.fonte || "Fonte não informada";
+
+    const date = document.createElement("span");
+    date.textContent = n.data || "Data não informada";
+
+    meta.append(source,date);
+    card.append(tag,title,summary,meta);
+    card.onclick = () => abrirMateria(n);
+
+    grid.appendChild(card);
+  });
+}
+
+function abrirMateria(n) {
+  const view = document.getElementById("articleView");
+  const content = document.getElementById("articleContent");
+
+  content.replaceChildren();
+
+  const tag = document.createElement("p");
+  tag.style.color = cores[n.categoria] || "#a99aff";
+  tag.textContent = n.categoria || "Geral";
+
+  const title = document.createElement("h1");
+  title.textContent = n.titulo;
+
+  const summary = document.createElement("p");
+  summary.textContent = n.resumo;
+
+  const body = document.createElement("p");
+  body.textContent = n.texto || n.resumo;
+
+  content.append(tag,title,summary,body);
+
+  if(n.url) {
+    const link = document.createElement("a");
+    link.href = n.url;
+    link.target = "_blank";
+    link.rel = "noopener noreferrer";
+    link.textContent = "Consultar matéria original e fonte";
+    content.appendChild(link);
+  }
+
+  view.style.display = "block";
+  view.scrollIntoView({behavior:"smooth"});
+}
+
+function fecharMateria() {
+  document.getElementById("articleView").style.display = "none";
+}
+
+function filtrar(cat,botao) {
+  categoriaAtual = cat;
+
+  document.querySelectorAll(".category").forEach(b=>{
+    if(b.parentElement.classList.contains("categories"))
+      b.classList.remove("active");
+  });
+
+  botao.classList.add("active");
+
+  renderizar(cat === "Todas"
+    ? noticias
+    : noticias.filter(n=>n.categoria === cat));
+}
+
+function pesquisar() {
+  const q = document.getElementById("searchInput")
+    .value.toLowerCase().trim();
+
+  const resultados = noticias.filter(n =>
+    (n.titulo+" "+n.resumo+" "+n.categoria)
+      .toLowerCase().includes(q)
+  );
+
+  renderizar(resultados);
+}
+
+async function atualizarNoticias() {
+  const status = document.getElementById("aiStatus");
+  const buttons = document.querySelectorAll(".ai-button");
+
+  buttons.forEach(b=>b.disabled=true);
+  status.textContent = "✦ Pesquisando informações e consultando fontes...";
+
+  try {
+    const response = await fetch(API + "/atualizar",{
+      method:"POST",
+      headers:{"Content-Type":"application/json"},
+      body:JSON.stringify({idioma:"pt-BR"})
+    });
+
+    if(!response.ok) throw new Error("Falha na API");
+
+    const data = await response.json();
+
+    if(!Array.isArray(data.noticias))
+      throw new Error("Resposta inválida");
+
+    noticias = data.noticias;
+
+    renderizar(noticias);
+
+    status.textContent =
+      "Pesquisa concluída. " + noticias.length +
+      " matérias recebidas da central inteligente.";
+
+  } catch(error) {
+    status.textContent =
+      "Não foi possível conectar à central de notícias. " +
+      "Confira se o servidor e as APIs estão configurados. " +
+      "O conteúdo demonstrativo continua disponível.";
+
+  } finally {
+    buttons.forEach(b=>b.disabled=false);
+  }
+}
+
+document.getElementById("searchInput")
+.addEventListener("keydown",e=>{
+  if(e.key==="Enter") pesquisar();
+});
+
+noticias = demonstracao;
+renderizar(noticias);
+
+if("serviceWorker" in navigator) {
+  window.addEventListener("load",()=>{
+    navigator.serviceWorker.register("./sw.js")
+      .catch(console.error);
+  });
+}
+</script>
+
 </body>
 </html>
