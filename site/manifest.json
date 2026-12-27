@@ -1,1 +1,11 @@
 
+{
+  "name": "Mundo Agora AI",
+  "short_name": "Mundo Agora",
+  "description": "Portal inteligente de notícias",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#090d18",
+  "theme_color": "#090d18"
+}
