@@ -1,0 +1,74 @@
+
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#090d18">
+<title>MUNDO AGORA AI</title>
+<link rel="manifest" href="manifest.json">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header>
+  <a href="./" class="logo">MUNDO <span>AGORA AI</span></a>
+  <span class="online">● REDAÇÃO INTELIGENTE</span>
+</header>
+
+<main>
+
+<section class="hero">
+  <small>✦ INFORMAÇÃO • INTELIGÊNCIA ARTIFICIAL</small>
+  <h1>O mundo acontece.<br>
+  <span>Você fica sabendo.</span></h1>
+  <p>Notícias, descobertas e acontecimentos apresentados
+  por nossa equipe de repórteres virtuais.</p>
+  <div class="hero-tag">INFORMAÇÃO GLOBAL • ATUALIZAÇÕES AUTOMÁTICAS</div>
+</section>
+
+<section class="team">
+  <h2>Nossa equipe de repórteres AI</h2>
+  <div id="reporters" class="reporters"></div>
+</section>
+
+<section class="news-section">
+  <div class="heading">
+    <h2>Últimas matérias</h2>
+    <input id="search" placeholder="Pesquisar notícias...">
+  </div>
+
+  <nav id="filters">
+    <button class="active" data-cat="Todas">Todas</button>
+    <button data-cat="Brasil">Brasil</button>
+    <button data-cat="Mundo">Mundo</button>
+    <button data-cat="Tecnologia">Tecnologia</button>
+    <button data-cat="Economia">Economia</button>
+    <button data-cat="Ciência">Ciência</button>
+    <button data-cat="Política">Política</button>
+  </nav>
+
+  <p id="status">Carregando informações...</p>
+
+  <div id="news" class="news-grid"></div>
+</section>
+
+</main>
+
+<div id="modal" class="modal">
+  <div class="modal-content">
+    <button id="close" class="close">×</button>
+    <div id="article"></div>
+  </div>
+</div>
+
+<footer>
+  <h3>MUNDO AGORA AI</h3>
+  <p>Uma nova maneira de acompanhar o mundo.</p>
+  <small>Repórteres fictícios de inteligência artificial.
+  Conteúdo sujeito a erros e imagens ilustrativas.</small>
+</footer>
+
+<script src="app.js"></script>
+</body>
+</html>
