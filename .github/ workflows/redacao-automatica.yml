@@ -1,0 +1,69 @@
+
+name: Redacao Automatica Mundo Agora AI
+
+on:
+  workflow_dispatch:
+
+  schedule:
+    - cron: "17 */6 * * *"
+
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+
+concurrency:
+  group: mundo-agora-ai
+  cancel-in-progress: false
+
+jobs:
+  redacao:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Baixar projeto
+        uses: actions/checkout@v4
+
+      - name: Preparar Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Instalar dependencias
+        run: npm install
+
+      - name: Executar agente AI
+        run: npm run publish
+        env:
+          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+          OPENAI_MODEL: ${{ vars.OPENAI_MODEL }}
+          OPENAI_IMAGE_MODEL: ${{ vars.OPENAI_IMAGE_MODEL }}
+
+      - name: Salvar materias e imagens
+        run: |
+          git config user.name "Mundo Agora AI"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add site/data/articles.json site/images
+
+          if ! git diff --cached --quiet; then
+            git commit -m "Nova materia criada pela redacao AI"
+            git push
+          fi
+
+      - name: Preparar site
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: site
+
+  publicar:
+    needs: redacao
+    runs-on: ubuntu-latest
+
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+
+    steps:
+      - name: Publicar site
+        id: deployment
+        uses: actions/deploy-pages@v4
