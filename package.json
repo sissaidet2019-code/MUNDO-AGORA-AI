@@ -1,0 +1,12 @@
+
+{
+  "name": "mundo-agora-ai",
+  "version": "1.0.0",
+  "type": "module",
+  "scripts": {
+    "publish": "node agent/publish.js"
+  },
+  "dependencies": {
+    "openai": "^5.20.0"
+  }
+}
